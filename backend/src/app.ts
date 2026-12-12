@@ -23,9 +23,24 @@ export function createApp() {
     })
   );
 
+  const allowedOrigins = env.frontendUrl
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+
   app.use(
     cors({
-      origin: env.frontendUrl,
+      origin(origin, callback) {
+        if (
+          !origin ||
+          allowedOrigins.includes(origin) ||
+          /^https:\/\/reachinbox-scheduler[a-z0-9-]*\.vercel\.app$/i.test(origin)
+        ) {
+          callback(null, true);
+          return;
+        }
+        callback(new Error(`Origin ${origin} not allowed by CORS`));
+      },
       credentials: true,
     })
   );

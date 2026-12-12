@@ -143,7 +143,7 @@ router.post('/login', async (req: Request, res: Response) => {
 
     const token = signAuthToken(user);
     setAuthCookie(res, token);
-    res.json({ user });
+    res.json({ user, token });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Authentication failed';
     res.status(401).json({ error: message });

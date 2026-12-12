@@ -8,12 +8,32 @@ import {
 } from '../types';
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
+const TOKEN_STORAGE_KEY = 'reachinbox_auth_token';
+
+function getStoredToken(): string | null {
+  try {
+    return window.localStorage.getItem(TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function setStoredToken(token: string | null): void {
+  try {
+    if (token) window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    else window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = getStoredToken();
   const res = await fetch(`${API_BASE}${path}`, {
     credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init?.headers || {}),
     },
     ...init,
@@ -46,11 +66,13 @@ export const api = {
     return `${API_BASE}/admin/queues`;
   },
 
-  async loginWithEmail(email: string, password: string): Promise<{ user: User }> {
-    return request('/api/auth/login', {
+  async loginWithEmail(email: string, password: string): Promise<{ user: User; token?: string }> {
+    const res = await request<{ user: User; token?: string }>('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
+    if (res.token) setStoredToken(res.token);
+    return res;
   },
 
   async getMe(): Promise<{ user: User }> {
@@ -58,7 +80,11 @@ export const api = {
   },
 
   async logout(): Promise<void> {
-    await request('/api/auth/logout', { method: 'POST' });
+    try {
+      await request('/api/auth/logout', { method: 'POST' });
+    } finally {
+      setStoredToken(null);
+    }
   },
 
   async getSlackStatus(): Promise<SlackStatus> {
