@@ -53,4 +53,4 @@ databases:
   - name: reachinbox-postgres
     plan: free
     databaseName: reachinbox
-    databaseUser: reachinbox
+    user: reachinbox
