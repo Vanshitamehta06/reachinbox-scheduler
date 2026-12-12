@@ -10,11 +10,15 @@ function parseIntEnv(key: string, fallback: number): number {
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
+const nodeEnv = process.env.NODE_ENV || 'development';
+const backendUrl =
+  process.env.BACKEND_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:4000';
+
 export const env = {
   port: parseIntEnv('PORT', 4000),
-  nodeEnv: process.env.NODE_ENV || 'development',
+  nodeEnv,
   frontendUrl: process.env.FRONTEND_URL || 'http://localhost:5173',
-  backendUrl: process.env.BACKEND_URL || 'http://localhost:4000',
+  backendUrl,
   jwtSecret: process.env.JWT_SECRET || 'dev-insecure-jwt-secret-change-in-production',
 
   databaseUrl:
@@ -23,7 +27,12 @@ export const env = {
 
   redisUrl: process.env.REDIS_URL || 'redis://localhost:6379',
 
-  elasticsearchUrl: process.env.ELASTICSEARCH_URL || 'http://localhost:9200',
+  elasticsearchUrl:
+    process.env.ELASTICSEARCH_URL !== undefined
+      ? process.env.ELASTICSEARCH_URL
+      : nodeEnv === 'development'
+        ? 'http://localhost:9200'
+        : '',
   elasticsearchIndex: process.env.ELASTICSEARCH_INDEX || 'emails',
 
   workerConcurrency: Math.max(1, parseIntEnv('WORKER_CONCURRENCY', 5)),
@@ -34,12 +43,12 @@ export const env = {
   googleClientId: process.env.GOOGLE_CLIENT_ID || '',
   googleClientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
   googleRedirectUri:
-    process.env.GOOGLE_REDIRECT_URI || 'http://localhost:4000/api/auth/google/callback',
+    process.env.GOOGLE_REDIRECT_URI || `${backendUrl}/api/auth/google/callback`,
 
   slackClientId: process.env.SLACK_CLIENT_ID || '',
   slackClientSecret: process.env.SLACK_CLIENT_SECRET || '',
   slackRedirectUri:
-    process.env.SLACK_REDIRECT_URI || 'http://localhost:4000/api/slack/callback',
+    process.env.SLACK_REDIRECT_URI || `${backendUrl}/api/slack/callback`,
 
   etherealAccountsJson: process.env.ETHEREAL_ACCOUNTS_JSON || '',
   etherealAutoProvision: process.env.ETHEREAL_AUTO_PROVISION !== 'false',

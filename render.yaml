@@ -10,7 +10,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: PORT
-        value: 4000
+        value: "4000"
       - key: JWT_SECRET
         generateValue: true
       - key: DATABASE_URL
@@ -22,30 +22,26 @@ services:
           type: keyvalue
           name: reachinbox-redis
           property: connectionString
+      - key: ELASTICSEARCH_URL
+        value: ""
       - key: FRONTEND_URL
-        sync: false
-      - key: BACKEND_URL
-        sync: false
+        value: https://reachinbox-scheduler-eoca.vercel.app
       - key: GOOGLE_CLIENT_ID
-        sync: false
+        value: ""
       - key: GOOGLE_CLIENT_SECRET
-        sync: false
-      - key: GOOGLE_REDIRECT_URI
-        sync: false
+        value: ""
       - key: SLACK_CLIENT_ID
-        sync: false
+        value: ""
       - key: SLACK_CLIENT_SECRET
-        sync: false
-      - key: SLACK_REDIRECT_URI
-        sync: false
+        value: ""
       - key: WORKER_CONCURRENCY
-        value: 5
+        value: "5"
       - key: MIN_DELAY_BETWEEN_EMAILS_MS
-        value: 2000
+        value: "2000"
       - key: MAX_EMAILS_PER_HOUR_PER_SENDER
-        value: 50
+        value: "50"
       - key: ETHEREAL_AUTO_PROVISION
-        value: true
+        value: "true"
 
   - type: keyvalue
     name: reachinbox-redis
@@ -57,4 +53,4 @@ databases:
   - name: reachinbox-postgres
     plan: free
     databaseName: reachinbox
-    user: reachinbox
+    databaseUser: reachinbox

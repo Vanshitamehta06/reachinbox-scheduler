@@ -42,6 +42,15 @@ export function createApp() {
   });
   app.use('/admin/queues', serverAdapter.getRouter());
 
+  // Root status route
+  app.get('/', (_req, res) => {
+    res.json({
+      service: 'ReachInbox Email Job Scheduler API',
+      health: '/api/health',
+      queues: '/admin/queues',
+    });
+  });
+
   // API Routes
   app.use('/api/health', healthRoutes);
   app.use('/api/auth', authRoutes);

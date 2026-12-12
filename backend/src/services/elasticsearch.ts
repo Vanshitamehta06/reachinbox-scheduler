@@ -2,13 +2,16 @@ import { Client } from '@elastic/elasticsearch';
 import { env } from '../config/env';
 import { EmailRecord } from '../types';
 
-export const esClient = new Client({
-  node: env.elasticsearchUrl,
-});
+export const esClient = env.elasticsearchUrl
+  ? new Client({
+      node: env.elasticsearchUrl,
+    })
+  : null;
 
 let indexInitialized = false;
 
 export async function ensureEmailIndex(): Promise<boolean> {
+  if (!esClient) return false;
   if (indexInitialized) return true;
   try {
     const exists = await esClient.indices.exists({ index: env.elasticsearchIndex });
@@ -47,6 +50,7 @@ export async function ensureEmailIndex(): Promise<boolean> {
 }
 
 export async function checkElasticsearchHealth(): Promise<boolean> {
+  if (!esClient) return false;
   try {
     await esClient.ping();
     return true;
@@ -56,6 +60,7 @@ export async function checkElasticsearchHealth(): Promise<boolean> {
 }
 
 export async function indexEmailDocument(email: EmailRecord): Promise<void> {
+  if (!esClient) return;
   try {
     const ready = await ensureEmailIndex();
     if (!ready) return;
@@ -89,7 +94,7 @@ export async function indexEmailDocument(email: EmailRecord): Promise<void> {
 }
 
 export async function bulkIndexEmails(emails: EmailRecord[]): Promise<void> {
-  if (emails.length === 0) return;
+  if (!esClient || emails.length === 0) return;
   try {
     const ready = await ensureEmailIndex();
     if (!ready) return;
@@ -129,6 +134,7 @@ export async function searchEmailIds(params: {
   statuses: string[];
   senderId?: string;
 }): Promise<string[] | null> {
+  if (!esClient) return null;
   try {
     const ready = await ensureEmailIndex();
     if (!ready) return null;
